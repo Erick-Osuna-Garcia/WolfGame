@@ -2,14 +2,25 @@ import { useEffect, useState } from "react";
 import type { GameMasterView, RoleId } from "@werewolf/shared";
 import type { Socket } from "socket.io-client";
 import QRCode from "qrcode";
-import { publicWebBase, saveConfig } from "../../lib/api";
+import { getHost, publicWebBase, saveConfig } from "../../lib/api";
 import { eventLabel } from "../game/events";
 import { PhaseControls } from "./PhaseControls";
 
 export function MasterDashboard({ view, socket }: { view: GameMasterView; socket: Socket | null }) {
   const [qr, setQr] = useState("");
   const [configName, setConfigName] = useState("Mesa clásica");
-  const joinUrl = `${publicWebBase()}/join?code=${view.roomCode}`;
+  const [joinOrigin, setJoinOrigin] = useState<string | null>(null);
+  const [lanReady, setLanReady] = useState<boolean | null>(null);
+  const joinUrl = `${joinOrigin ?? publicWebBase()}/join?code=${view.roomCode}`;
+
+  useEffect(() => {
+    void getHost()
+      .then((host) => {
+        setJoinOrigin(host.joinOrigin);
+        setLanReady(Boolean(host.joinOrigin));
+      })
+      .catch(() => setLanReady(false));
+  }, []);
 
   useEffect(() => {
     void QRCode.toDataURL(joinUrl, { margin: 1, width: 240 }).then(setQr);
@@ -24,6 +35,11 @@ export function MasterDashboard({ view, socket }: { view: GameMasterView; socket
         <div className="code">{view.roomCode}</div>
         {qr && <img className="qr" src={qr} alt={`QR de la sala ${view.roomCode}`} />}
         <p className="muted">{joinUrl}</p>
+        {lanReady === false && (
+          <p className="error">
+            Esta PC no tiene una IP de la red local. Abre la web desde la IP de la máquina para que los teléfonos puedan entrar.
+          </p>
+        )}
         {view.recoveryCode && <p>Tu código de recuperación: {view.recoveryCode}</p>}
       </section>
 

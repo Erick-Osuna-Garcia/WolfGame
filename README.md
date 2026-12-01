@@ -23,9 +23,24 @@ pnpm dev
 ```
 
 - Web: http://localhost:3000
-- API: http://localhost:3001
+- API: http://localhost:3001 (solo en esta PC; los teléfonos no la necesitan)
 
-En la red local, abre la web desde la IP de la máquina para que el QR funcione en los teléfonos.
+## Jugar en la WiFi de casa
+
+Hasta 15 teléfonos (el cupo es 30) entran con el navegador, sin app.
+
+1. Todos los teléfonos en la **misma WiFi de casa**, no en la red de invitados (esa suele aislar los dispositivos).
+2. En esta PC: `pnpm dev`.
+3. El anfitrión crea la sala. El panel muestra un código, un QR y una URL `http://<ip-de-esta-pc>:3000/join?code=...` aunque la página se haya abierto en localhost.
+4. Cada jugador escanea el QR, escribe su nombre y entra. El lobby se actualiza solo.
+
+Una sola vez, en PowerShell como administrador:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\allow-lan-firewall.ps1
+```
+
+Eso abre el puerto 3000. El 3001 no se expone.
 
 ## Entregas
 

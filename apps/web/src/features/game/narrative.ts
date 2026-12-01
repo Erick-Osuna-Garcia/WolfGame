@@ -111,6 +111,56 @@ export function playerNarration(view: PlayerView): { kicker: string; title: stri
   return { kicker: title, title: title, story: "Sigue lo que ocurre en la mesa." };
 }
 
+export function nowInstruction(view: PlayerView): string {
+  if (!view.you.alive && !view.legalActions.some((action) => action.abilityId === "hunter_shoot")) {
+    return "Has sido eliminado. Solo escuchas.";
+  }
+  if (view.legalActions.some((action) => action.abilityId === "hunter_shoot")) {
+    return "Elige a quién disparar y confirma. Tienes poco tiempo.";
+  }
+  if (view.phase === "NIGHT") {
+    const actions = view.legalActions.filter((action) => action.abilityId !== "hunter_shoot");
+    if (actions.length === 0) return "Esta noche no tocas nada. Espera el día.";
+    if (actions.some((action) => action.abilityId === "witch_heal" || action.abilityId === "witch_poison" || action.abilityId === "witch_pass")) {
+      return "Elige curar, envenenar o pasar. Luego confirma.";
+    }
+    if (actions.some((action) => action.abilityId === "little_girl_peek")) {
+      return "Puedes pedir mirar. Toca el botón si te atreves.";
+    }
+    if (actions.some((action) => action.abilityId === "cupid_link")) {
+      return "Toca a dos personas distintas y confirma.";
+    }
+    if (actions.some((action) => action.requiresTarget)) {
+      return "Toca un nombre y confirma.";
+    }
+    return "Toca el botón de tu acción.";
+  }
+  if (view.phase === "VOTING") {
+    if (view.voting?.hasVoted && !view.voting.canChange) {
+      return "Tu voto ya quedó registrado. Espera el recuento.";
+    }
+    return "Elige a quién eliminar. Tu voto no se muestra.";
+  }
+  if (view.phase === "DISCUSSION") return "Habla con la mesa. No enseñes tu tarjeta.";
+  if (view.phase === "ROLE_REVEAL") return "Lee tu rol. Nadie más debe verlo. Luego guárdalo.";
+  if (view.phase === "DAY") return "Lee quién falta. Espera a que se abra la discusión.";
+  if (view.phase === "VOTING_RESULTS") return "Espera el veredicto. El Game Master lo anuncia.";
+  if (view.phase === "GAME_OVER") return "La partida terminó. Mira quién ganó.";
+  return "Sigue lo que ocurre en la mesa.";
+}
+
+export function roleNowLine(view: PlayerView): string {
+  const role = view.you.role;
+  if (!role) return "Aún no tienes rol.";
+  if (!view.you.alive) return "Has sido eliminado. Solo escuchas.";
+  if (view.phase === "NIGHT") {
+    return view.legalActions.length > 0 ? "Esta noche te toca actuar." : "Esta noche no tocas nada.";
+  }
+  if (view.phase === "VOTING") return "De día votas en secreto.";
+  if (view.phase === "DISCUSSION") return "De día hablas. No enseñes esta tarjeta.";
+  return role.instructions;
+}
+
 function nameOf(view: GameMasterView, id: string) {
   return view.players.find((player) => player.id === id)?.name ?? "Alguien";
 }

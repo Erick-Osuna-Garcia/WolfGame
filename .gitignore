@@ -16,3 +16,5 @@ apps/api/prisma/*.db
 apps/api/prisma/*.db-journal
 __pycache__/
 *.pyc
+
+tmp-verify-session.json

@@ -3,6 +3,7 @@ import type { RoleDefinition } from "@werewolf/shared";
 export function RoleCard({ role }: { role: RoleDefinition }) {
   return (
     <article className="panel role-card stack">
+      <img className="role-portrait" src={`/roles/${role.id}.jpg`} alt="" />
       <p className="muted">{role.icon} Tu rol</p>
       <h2>{role.name}</h2>
       <p>{role.description}</p>

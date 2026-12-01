@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { joinRoom } from "../lib/api";
 import { saveSession } from "../lib/session";
@@ -47,6 +47,7 @@ function JoinPage() {
         </button>
         {error && <p className="error">{error}</p>}
       </section>
+      <Link to="/como-jugar" className="guide-link">Cómo jugar</Link>
     </main>
   );
 }

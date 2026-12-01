@@ -4,7 +4,6 @@ import { apiBase } from "./api";
 
 export function connectGame(token: string, onState: (view: ClientView) => void, onError: (message: string) => void) {
   const socket: Socket = io(apiBase(), {
-    transports: ["websocket"],
     auth: { token },
     withCredentials: true,
   });

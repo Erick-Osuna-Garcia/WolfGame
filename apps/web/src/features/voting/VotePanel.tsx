@@ -15,6 +15,7 @@ export function VotePanel({ view, socket }: { view: PlayerView; socket: Socket |
   return (
     <section className="panel stack">
       <h2>¿A quién deseas votar?</h2>
+      <p className="muted">Si hay empate o mayoría de abstenciones, nadie queda eliminado.</p>
       <div className="list">
         {living.map((player) => (
           <button

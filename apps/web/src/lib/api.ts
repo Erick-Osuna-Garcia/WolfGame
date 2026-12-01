@@ -4,7 +4,7 @@ export function apiBase(): string {
   if (typeof window === "undefined") {
     return process.env.VITE_API_URL ?? "http://localhost:3001";
   }
-  return import.meta.env.VITE_API_URL ?? `${window.location.protocol}//${window.location.hostname}:3001`;
+  return import.meta.env.VITE_API_URL || window.location.origin;
 }
 
 export function publicWebBase(): string {
@@ -73,4 +73,14 @@ export function saveConfig(name: string) {
 
 export function loadHistory(token: string) {
   return request<{ events: ClientView extends never ? never : unknown[] }>(`/api/history?token=${token}`);
+}
+
+export type HostInfo = {
+  lanIp: string | null;
+  webPort: number;
+  joinOrigin: string | null;
+};
+
+export function getHost() {
+  return request<HostInfo>("/api/host");
 }

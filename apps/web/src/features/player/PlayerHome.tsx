@@ -1,38 +1,30 @@
 import { useState } from "react";
 import type { PlayerView } from "@werewolf/shared";
 import type { Socket } from "socket.io-client";
-import { playerNarration } from "../game/narrative";
+import { nowInstruction, roleNowLine } from "../game/narrative";
 import { formatClock, useCountdown } from "../game/useCountdown";
 import { RoleCard } from "../roles/RoleCard";
 import { VotePanel } from "../voting/VotePanel";
 import { PhaseBanner } from "./PhaseBanner";
 
 export function PlayerHome({ view, socket }: { view: PlayerView; socket: Socket | null }) {
-  const [showRole, setShowRole] = useState(view.phase === "ROLE_REVEAL");
+  const [showRole, setShowRole] = useState(false);
   const living = view.players.filter((player) => player.alive);
-  const story = playerNarration(view);
   const mustAct = view.you.alive && view.legalActions.length > 0;
   const hunterTimer = useCountdown(view.hunterTimerEndsAt);
+  const instruction = nowInstruction(view);
+  const roleOpen = showRole || view.phase === "ROLE_REVEAL";
+  const night = view.phase === "NIGHT";
 
   return (
     <div className="stack">
-      <PhaseBanner phase={view.phase} round={view.round} timerEndsAt={view.timerEndsAt} />
-
-      <section className={`narration compact ${view.phase === "NIGHT" ? "is-night" : "is-day"}`}>
-        <p className="kicker">{story.kicker}</p>
-        <h2>{story.title}</h2>
-        <p className="story">{story.story}</p>
+      <header className="now-bar">
+        <PhaseBanner phase={view.phase} round={view.round} timerEndsAt={view.timerEndsAt} />
+        <p className="now-copy">{instruction}</p>
         <div className={`act-flag ${mustAct ? "is-act" : "is-wait"}`}>
           {mustAct ? "Te toca" : view.you.alive ? "Espera" : "Eliminado"}
         </div>
-      </section>
-
-      {view.you.role && (
-        <button onClick={() => setShowRole((value) => !value)}>
-          {showRole ? "Guardar mi tarjeta" : `Ver mi rol · ${view.you.role.name}`}
-        </button>
-      )}
-      {showRole && view.you.role && <RoleCard role={view.you.role} />}
+      </header>
 
       {view.you.loverId && (
         <p className="callout">Estás enlazado. Si {nameOf(view, view.you.loverId)} muere, tú también.</p>
@@ -43,12 +35,12 @@ export function PlayerHome({ view, socket }: { view: PlayerView; socket: Socket 
           {view.you.investigation.isWerewolf ? "es hombre lobo." : "no es hombre lobo."}
         </p>
       )}
-      {view.you.proposedVictimId && (
+      {view.phase === "NIGHT" && view.you.proposedVictimId && (
         <p className="callout">La víctima de los lobos esta noche es {nameOf(view, view.you.proposedVictimId)}.</p>
       )}
 
       {view.phase === "VOTING" && view.you.alive && <VotePanel view={view} socket={socket} />}
-      {view.phase === "NIGHT" && <NightActions view={view} socket={socket} living={living} />}
+      {night && view.you.alive && <NightActions view={view} socket={socket} living={living} />}
       {view.legalActions.some((action) => action.abilityId === "hunter_shoot") && (
         <section className="panel stack">
           {hunterTimer !== null && <p>Tiempo para disparar: {formatClock(hunterTimer)}</p>}
@@ -60,8 +52,18 @@ export function PlayerHome({ view, socket }: { view: PlayerView; socket: Socket 
         </section>
       )}
 
-      <section className="panel stack">
-        <h3>La aldea</h3>
+      {view.you.role && (
+        <button className="role-toggle" onClick={() => setShowRole((value) => !value)}>
+          <span>{roleOpen ? "Guardar mi tarjeta" : view.you.role.name}</span>
+          <span className="muted">{roleNowLine(view)}</span>
+        </button>
+      )}
+      {roleOpen && view.you.role && <RoleCard role={view.you.role} />}
+
+      <details className="panel fold">
+        <summary>
+          <span>La aldea · {living.length} vivos</span>
+        </summary>
         <div className="list">
           {view.players.map((player) => (
             <div className="player-chip" key={player.id}>
@@ -72,17 +74,19 @@ export function PlayerHome({ view, socket }: { view: PlayerView; socket: Socket 
             </div>
           ))}
         </div>
-      </section>
+      </details>
 
       {view.publicDeaths.length > 0 && (
-        <section className="panel">
-          <h3>Lo que el pueblo sabe</h3>
+        <details className="panel fold">
+          <summary>
+            <span>Lo que el pueblo sabe · {view.publicDeaths.length}</span>
+          </summary>
           {view.publicDeaths.map((death) => (
             <p key={`${death.playerId}-${death.cause}`}>
               {nameOf(view, death.playerId)} fue eliminado ({death.cause}).
             </p>
           ))}
-        </section>
+        </details>
       )}
 
       {view.winner && <h2>Ganador: {winnerLabel(view.winner)}</h2>}

@@ -9,6 +9,9 @@ export function Lobby({ view }: { view: ClientView }) {
       <p className="muted">
         {players.length} jugador{players.length === 1 ? "" : "es"} · el Game Master aún no abre la partida
       </p>
+      {view.kind === "PLAYER" && (
+        <p className="callout">Espera. Cuando empiece, verás tu rol. No lo enseñes.</p>
+      )}
       <div className="list">
         {players.map((player) => (
           <div className="player-chip" key={player.id}>

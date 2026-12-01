@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpException, Inject, Post, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { detectLanIpv4 } from "./lan-host";
 import { RoomsService, RoomError } from "./rooms.service";
 
 const COOKIE = "wo_session";
@@ -11,6 +12,17 @@ export class HealthController {
   @Get("/api/health")
   health() {
     return { ok: true };
+  }
+
+  @Get("/api/host")
+  host() {
+    const lanIp = detectLanIpv4();
+    const webPort = Number(process.env.WEB_PORT ?? 3000);
+    return {
+      lanIp,
+      webPort,
+      joinOrigin: lanIp ? `http://${lanIp}:${webPort}` : null,
+    };
   }
 
   @Post("/api/rooms")
