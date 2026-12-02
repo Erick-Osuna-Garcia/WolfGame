@@ -2,8 +2,10 @@ import type { ClientView, RoomConfigSnapshot } from "@werewolf/shared";
 
 export function apiBase(): string {
   if (typeof window === "undefined") {
-    return process.env.VITE_API_URL ?? "http://localhost:3001";
+    // Runtime binding on the web service. Vercel injects API_URL; do not set it at build time.
+    return process.env.API_URL ?? process.env.VITE_API_URL ?? "http://localhost:3001";
   }
+  // Browser calls stay on the public origin so /api and /socket.io hit the top-level rewrites.
   return import.meta.env.VITE_API_URL || window.location.origin;
 }
 
@@ -27,7 +29,7 @@ export type CreateOrJoinResponse = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBase()}${path}`, {
+  const response = await fetch(new URL(path, apiBase()), {
     credentials: "include",
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init,

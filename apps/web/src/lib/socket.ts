@@ -6,6 +6,7 @@ export function connectGame(token: string, onState: (view: ClientView) => void, 
   const socket: Socket = io(apiBase(), {
     auth: { token },
     withCredentials: true,
+    transports: ["websocket"],
   });
   socket.on("state", (payload: { view: ClientView }) => onState(payload.view));
   socket.on("error", (payload: { message: string }) => onError(payload.message));
